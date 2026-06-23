@@ -1,95 +1,175 @@
-# MoneyPrinter V2
+<div align="center">
 
-[![Sponsor](https://readme.cash/i/d3t49gsk71.svg)](https://readme.cash/c/d3t49gsk71)
+<img src="https://img.shields.io/badge/AvenirStudio-v1.0-FF4B6E?style=for-the-badge&logoColor=white" alt="AvenirStudio"/>
 
+# AvenirStudio
 
-[![madewithlove](https://img.shields.io/badge/made_with-%E2%9D%A4-red?style=for-the-badge&labelColor=orange)](https://github.com/FujiwaraChoki/MoneyPrinterV2)
+**An AI-powered content studio that turns your scripts into polished short videos and auto-uploads them to YouTube — with zero LLM required.**
 
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Donate-brightgreen?logo=buymeacoffee)](https://www.buymeacoffee.com/fujicodes)
-[![GitHub license](https://img.shields.io/github/license/FujiwaraChoki/MoneyPrinterV2?style=for-the-badge)](https://github.com/FujiwaraChoki/MoneyPrinterV2/blob/main/LICENSE)
-[![GitHub issues](https://img.shields.io/github/issues/FujiwaraChoki/MoneyPrinterV2?style=for-the-badge)](https://github.com/FujiwaraChoki/MoneyPrinterV2/issues)
-[![GitHub stars](https://img.shields.io/github/stars/FujiwaraChoki/MoneyPrinterV2?style=for-the-badge)](https://github.com/FujiwaraChoki/MoneyPrinterV2/stargazers)
-[![Discord](https://img.shields.io/discord/1134848537704804432?style=for-the-badge)](https://dsc.gg/fuji-community)
+Write your own scripts in a spreadsheet. The engine handles voiceover, footage, subtitles, compositing, and scheduled publishing.
 
-An Application that automates the process of making money online.
-MPV2 (MoneyPrinter Version 2) is, as the name suggests, the second version of the MoneyPrinter project. It is a complete rewrite of the original project, with a focus on a wider range of features and a more modular architecture.
+[![Python 3.14](https://img.shields.io/badge/Python-3.14-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue?style=for-the-badge)](LICENSE)
+[![Platform: Windows](https://img.shields.io/badge/Platform-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://microsoft.com/windows)
+[![GPU: NVIDIA](https://img.shields.io/badge/GPU-NVIDIA_CUDA-76B900?style=for-the-badge&logo=nvidia&logoColor=white)](https://developer.nvidia.com/cuda)
 
-> **Note:** MPV2 needs Python 3.12 to function effectively.
-> Watch the YouTube video [here](https://youtu.be/wAZ_ZSuIqfk)
+<img src="https://img.shields.io/badge/Stock_Footage-Pexels-05A081?style=flat-square&logo=pexels&logoColor=white"/>
+<img src="https://img.shields.io/badge/AI_Video-WanGP-FF6B35?style=flat-square"/>
+<img src="https://img.shields.io/badge/TTS-edge--tts_(free)-4CAF50?style=flat-square"/>
+<img src="https://img.shields.io/badge/Upload-YouTube_Data_API-FF0000?style=flat-square&logo=youtube&logoColor=white"/>
+
+</div>
+
+---
+
+## What is AvenirStudio?
+
+AvenirStudio is a multi-channel YouTube content studio you control from a **stylish browser GUI** — no terminal required. You write the scripts; the engine does everything else.
+
+```
+Your script  →  AI voiceover  →  Stock footage (or AI-generated clips)
+             →  Burned-in subtitles  →  Background music  →  Final 9:16 Short
+             →  Custom thumbnail  →  Scheduled YouTube upload
+```
+
+**No LLM is ever called.** Every word spoken in the video comes from your spreadsheet.
+
+---
 
 ## Features
 
-- [x] Twitter Bot (with CRON Jobs => `scheduler`)
-- [x] YouTube Shorts Automator (with CRON Jobs => `scheduler`)
-- [x] Affiliate Marketing (Amazon + Twitter)
-- [x] Find local businesses & cold outreach
+| Feature | Detail |
+|---|---|
+| **Multi-channel studio** | Unlimited channels, each with its own niche, voice, and YouTube account |
+| **Long + short format** | `(long)` sheets → 16:9 · `(short)` sheets → 9:16 Shorts |
+| **Spreadsheet-driven** | Write scripts in `channels.xlsx` — no coding |
+| **Free TTS** | `edge-tts` (700+ voices, no API key needed) |
+| **Stock footage** | Pexels HD · Pixabay · Coverr — auto-downloaded to match your terms |
+| **AI footage** | Optional WanGP local generation (NVIDIA GPU) for perfect visual match |
+| **Subtitles** | Burned-in, styled, synced to voiceover |
+| **Thumbnails** | Upload your own per video (prompt is pre-written for you) |
+| **YouTube upload** | YouTube Data API v3 — full metadata, custom thumbnail, OAuth per channel |
+| **Native scheduling** | Set `publish_at` → video uploads as private, YouTube publishes at that time |
+| **Classic tools** | Twitter Bot · YouTube Shorts (AI images) · Affiliate Marketing · Outreach |
 
-## Versions
+---
 
-MoneyPrinter has different versions for multiple languages developed by the community for the community. Here are some known versions:
+## Quick Start
 
-- Chinese: [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo)
+> Full guide: **[docs/Installation.md](docs/Installation.md)**
 
-If you would like to submit your own version/fork of MoneyPrinter, please open an issue describing the changes you made to the fork.
+```powershell
+# 1. Clone
+git clone https://github.com/<your-username>/AvenirStudio.git
+cd AvenirStudio
 
-## Installation
+# 2. Install the video engine (Python 3.14)
+cd MoneyPrinterTurbo
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-py314.txt
+cd ..
 
-> ⚠️ If you are planning to reach out to scraped businesses per E-Mail, please first install the [Go Programming Language](https://golang.org/).
+# 3. Add your free Pexels key to MoneyPrinterTurbo/config.toml
 
-```bash
-git clone https://github.com/FujiwaraChoki/MoneyPrinterV2.git
-
-cd MoneyPrinterV2
-# Copy Example Configuration and fill out values in config.json
-cp config.example.json config.json
-
-# Create a virtual environment
-python -m venv venv
-
-# Activate the virtual environment - Windows
-.\venv\Scripts\activate
-
-# Activate the virtual environment - Unix
-source venv/bin/activate
-
-# Install the requirements
-pip install -r requirements.txt
+# 4. Launch the Studio GUI
+studio\run_gui.bat
 ```
 
-## Usage
+A browser tab opens at `http://localhost:8501`. Add a channel, write a script, click **Generate**.
 
-```bash
-# Run the application
-python src/main.py
+---
+
+## Project Structure
+
+```
+AvenirStudio/
+├── studio/                  # The GUI + multi-channel engine (tracked)
+│   ├── app.py               # Streamlit control panel
+│   ├── batch.py             # Script → video pipeline
+│   ├── youtube_upload.py    # YouTube Data API upload + scheduling
+│   ├── channels.xlsx        # Your content (git-ignored)
+│   └── run_gui.bat          # Double-click launcher
+├── src/                     # Classic tools (Twitter, AFM, Outreach)
+│   ├── main.py              # Terminal menu
+│   └── actions.py           # Headless action runner
+├── MoneyPrinterTurbo/       # Video engine — vendored (git-ignored)
+├── Wan2GP/                  # AI video generator — vendored (git-ignored)
+└── docs/                    # Guides
+    ├── Installation.md      # Full setup walkthrough
+    ├── Studio.md            # Studio GUI guide
+    └── Setup.md             # All environments + keys
 ```
 
-## Documentation
+---
 
-All relevant documents can be found [here](docs/).
+## Three Ways to Generate Footage
 
-## Scripts
+| Method | Setup | Quality | Speed |
+|---|---|---|---|
+| **Pexels** (default) | Free API key | Good | Fast (~2 min/video) |
+| **AI video — WanGP** | NVIDIA GPU + ~15 GB download | Exact match to script | Slow (minutes/clip) |
+| **Local materials** | Your own mp4 files | Perfect | Instant |
 
-For easier usage, there are some scripts in the `scripts` directory that can be used to directly access the core functionality of MPV2 without the need for user interaction.
+Set per-video with the `visual_source` column: `pexels` (default) or `ai`.
 
-All scripts need to be run from the root directory of the project, e.g. `bash scripts/upload_video.sh`.
+---
 
-## Contributing
+## YouTube Scheduling
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct, and the process for submitting pull requests to us. Check out [docs/Roadmap.md](docs/Roadmap.md) for a list of features that need to be implemented.
+Set `publish_at` in your spreadsheet (`YYYY-MM-DD HH:MM`). AvenirStudio uploads the video as **private** with a `publishAt` timestamp — YouTube publishes it automatically at that time. **Your PC does not need to be on.**
 
-## Code of Conduct
+See [studio/youtube_setup.md](studio/youtube_setup.md) for the one-time Google Cloud OAuth setup.
 
-Please read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for details on our code of conduct, and the process for submitting pull requests to us.
+---
+
+## Classic Tools (Modules)
+
+AvenirStudio also ships the original automation tools, accessible from the **Modules** section of the GUI:
+
+- **YouTube Shorts** — AI-image shorts via Selenium upload
+- **Twitter / X Bot** — LLM-generated tweets, auto-posted
+- **Affiliate Marketing** — Amazon product → pitch → Twitter
+- **Local Business Outreach** — Google Maps scrape → cold email
+
+These tools require MPV2's Python 3.12 environment and Ollama. See [docs/Setup.md](docs/Setup.md).
+
+---
+
+## Docs
+
+| Guide | What it covers |
+|---|---|
+| [Installation.md](docs/Installation.md) | Full step-by-step from zero to first video |
+| [Setup.md](docs/Setup.md) | All three environments, every key |
+| [Studio.md](docs/Studio.md) | GUI pages, workbook format, column reference |
+| [MoneyPrinterTurbo.md](docs/MoneyPrinterTurbo.md) | Video engine internals |
+| [studio/youtube_setup.md](studio/youtube_setup.md) | Google Cloud + OAuth |
+| [studio/wangp_setup.md](studio/wangp_setup.md) | AI video (WanGP) on Python 3.14 |
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| GUI | Streamlit 1.58 |
+| Video engine | MoneyPrinterTurbo (vendored) · MoviePy 2.x |
+| TTS | edge-tts (free) |
+| AI video | WanGP · PyTorch 2.11 + CUDA 12.8 |
+| Upload | YouTube Data API v3 · google-auth-oauthlib |
+| Spreadsheet | openpyxl |
+| Runtime | Python 3.14 |
+
+---
 
 ## License
 
-MoneyPrinterV2 is licensed under `Affero General Public License v3.0`. See [LICENSE](LICENSE) for more information.
+[AGPL-3.0](LICENSE) — AvenirStudio is open source.  
+The vendored **MoneyPrinterTurbo** engine retains its own AGPL-3.0 license.  
+The vendored **WanGP** integration discloses its use of WanGP per WanGP's Terms.
 
-## Acknowledgments
+---
 
-- [KittenTTS](https://github.com/KittenML/KittenTTS)
-- [gpt4free](https://github.com/xtekky/gpt4free)
-
-## Disclaimer
-
-This project is for educational purposes only. The author will not be responsible for any misuse of the information provided. All the information on this website is published in good faith and for general information purposes only. The author does not make any warranties about the completeness, reliability, and accuracy of this information. Any action you take upon the information you find on this website (FujiwaraChoki/MoneyPrinterV2) is strictly at your own risk. The author will not be liable for any losses and/or damages in connection with the use of our website.
+<div align="center">
+Built with ❤️ · AvenirStudio
+</div>

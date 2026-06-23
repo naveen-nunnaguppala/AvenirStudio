@@ -2,9 +2,19 @@ __pycache__
 config.json
 .mp/
 venv/
+# Vendored MoneyPrinterTurbo app (kept on disk, updated via its own git remote)
+/MoneyPrinterTurbo/
 Songs/
 google-maps-scraper-0.9.7/
 niche.txt
 *.exe
 auto.sh
 .DS_Store
+# MoneyPrinter Studio — user data and OAuth secrets (template is tracked)
+/studio/channels.xlsx
+/studio/studio_config.json
+/studio/client_secret.json
+/studio/tokens/
+/studio/thumbnails/
+/studio/batch.log
+/Wan2GP/

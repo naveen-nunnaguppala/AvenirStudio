@@ -17,6 +17,8 @@ from classes.Outreach import Outreach
 from classes.AFM import AffiliateMarketing
 from llm_provider import list_models, select_model, get_active_model
 from post_bridge_integration import maybe_crosspost_youtube_short
+from mpt_launcher import launch as launch_mpt
+from mpt_launcher import launch_studio
 
 def main():
     """Main entry point for the application, providing a menu-driven interface
@@ -427,6 +429,12 @@ def main():
 
         outreach.start()
     elif user_input == 5:
+        info("Starting MoneyPrinterTurbo...")
+        launch_mpt()
+    elif user_input == 6:
+        info("Opening MoneyPrinter Studio GUI...")
+        launch_studio()
+    elif user_input == 7:
         if get_verbose():
             print(colored(" => Quitting...", "blue"))
         sys.exit(0)
@@ -442,7 +450,7 @@ if __name__ == "__main__":
     first_time = get_first_time_running()
 
     if first_time:
-        print(colored("Hey! It looks like you're running MoneyPrinter V2 for the first time. Let's get you setup first!", "yellow"))
+        print(colored("Hey! It looks like you're running AvenirStudio for the first time. Let's get you setup first!", "yellow"))
 
     # Setup file tree
     assert_folder_structure()

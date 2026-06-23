@@ -10,6 +10,8 @@ OPTIONS = [
     "Twitter Bot",
     "Affiliate Marketing",
     "Outreach",
+    "Generate Videos (Video Engine)",
+    "Open AvenirStudio GUI",
     "Quit"
 ]
 

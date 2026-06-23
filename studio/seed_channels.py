@@ -1,0 +1,477 @@
+"""Seed studio/channels.xlsx with 5 faceless high-RPM channels x 10 shorts each.
+
+Niches chosen for: high RPM, evergreen demand, and feasibility with this tool
+(faceless, stock footage + AI voiceover). Run in the MPT venv:
+    python -m studio.seed_channels
+"""
+import os
+
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.worksheet.datavalidation import DataValidation
+
+from studio import config, sheets
+
+HFILL = PatternFill("solid", fgColor="1F4E78")
+HFONT = Font(bold=True, color="FFFFFF", size=11)
+THIN = Side(style="thin", color="BFBFBF")
+BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+
+
+def V(subject, script, terms, title, description, tags, thumbnail_prompt):
+    return dict(subject=subject, script=script, terms=terms, title=title,
+                description=description, tags=tags, thumbnail_prompt=thumbnail_prompt)
+
+
+CHANNELS = [
+    {
+        "channel_id": "wealthwise", "channel_name": "Wealthwise Daily",
+        "niche": "personal finance & money", "youtube_account": "wealthwise",
+        "default_privacy": "private", "default_category": "27", "made_for_kids": "no",
+        "default_bgm": "random", "voice": "en-US-GuyNeural-Male",
+        "videos": [
+            V("The 50/30/20 budgeting rule",
+              "If managing money feels overwhelming, use the 50/30/20 rule. Take your after tax income and split it three ways. Fifty percent covers needs: rent, food, bills. Thirty percent is wants: dining out, subscriptions, fun. The last twenty percent goes straight to savings and paying off debt. The magic is that twenty percent. Automate it on payday, before you can spend it, and your future self gets paid first. Most people save whatever is left after spending. Winners spend whatever is left after saving. Start today, even if it is just five percent.",
+              "money, budgeting, calculator, cash, savings jar",
+              "The 50/30/20 Rule That Fixes Your Budget #shorts",
+              "A dead simple way to split your income so you actually save. Which category do you overspend in?",
+              "personal finance, budgeting, money tips, saving money, 50 30 20",
+              "A clean flat lay of cash split into three labeled jars, bold percentages 50 30 20, bright green and gold, space for title text"),
+            V("Why a raise never makes you richer",
+              "Here is why you got a raise and still feel broke. It is called lifestyle creep. Every time your income goes up, your spending quietly rises to match it. Bigger paycheck, bigger apartment, nicer car, pricier habits. Your bank balance never moves. The fix is simple but brutal. The next time you get a raise, pretend it never happened. Keep living on your old budget and send the entire difference to savings or investments. One painless decision, made once, can build more wealth than years of penny pinching.",
+              "city lifestyle, shopping, luxury car, apartment, money",
+              "Why Your Raise Never Makes You Richer #shorts",
+              "Lifestyle creep is quietly eating your income. Here is the one time fix.",
+              "lifestyle creep, personal finance, saving, wealth building, money mistakes",
+              "Split image of a modest apartment vs a flashy lifestyle, a red downward arrow over a wallet, bold contrast, room for title"),
+            V("How compound interest builds wealth",
+              "Albert Einstein supposedly called this the eighth wonder of the world. Compound interest. Imagine you invest one hundred dollars and it grows ten percent. Now you have a hundred and ten. Next year you do not just earn on your hundred, you earn on the hundred and ten. Your gains start earning their own gains. Give it thirty years and a small monthly habit becomes a fortune. The catch? Time does the heavy lifting, not the amount. The best day to start was ten years ago. The second best day is today.",
+              "growth, plant growing, coins stacking, time lapse, investment chart",
+              "The Money Trick Einstein Loved #shorts",
+              "Compound interest, explained in 40 seconds. Start early, time is the real wealth.",
+              "compound interest, investing, wealth, finance, money tips",
+              "A small coin growing into a tree made of gold coins, a steep upward curve, dramatic light, bold text space"),
+            V("Build an emergency fund first",
+              "Before you invest a single dollar, build this. An emergency fund. Three to six months of expenses sitting in a boring savings account you do not touch. Why? Because life happens. A job loss, a car repair, a medical bill. Without a cushion, one bad week forces you into credit card debt at twenty percent interest, and you are back to zero. With a cushion, an emergency becomes an inconvenience, not a catastrophe. It will not make you rich, but it is the foundation everything else is built on. Start with one thousand, then build.",
+              "piggy bank, savings, umbrella rain, safety, calculator",
+              "Do This Before You Invest A Dollar #shorts",
+              "An emergency fund turns disasters into inconveniences. How many months do you have saved?",
+              "emergency fund, personal finance, saving money, financial freedom, money basics",
+              "A piggy bank under a protective umbrella in a storm, calm vs chaos, bold title space, blue and gold"),
+            V("The truth about small purchases",
+              "You have heard it. Skip the daily coffee and you will be a millionaire. It is mostly a myth. Cutting a four dollar latte will not change your life. But the mindset behind it will. It is not about the coffee. It is about attention. The people who win with money simply notice where it goes. They track it. So keep your latte if you love it. Just make sure every dollar you spend is a choice, not an accident. Awareness beats deprivation every single time.",
+              "coffee cup, cafe, money, notebook budget, city morning",
+              "The Latte Myth Is Wrong #shorts",
+              "It was never about the coffee. It is about attention. Track your money, keep your joy.",
+              "latte factor, money mindset, personal finance, budgeting, spending",
+              "A coffee cup with a small price tag, a crossed out millionaire cliche, witty bold text space, warm tones"),
+            V("Pay yourself first",
+              "Most people pay everyone else first. Rent, bills, stores, restaurants, and whatever survives goes to savings. Usually nothing. Flip it. The moment money hits your account, move a fixed amount to savings or investments before you pay anything else. Pay yourself first. Treat your future like your most important bill. Automate it so you never see it and never miss it. Within a year you will have a cushion you did not think was possible, built from money you would have spent without noticing.",
+              "bank transfer, phone banking, savings, calendar, money",
+              "Pay Yourself First #shorts",
+              "Save before you spend, not after. Automate it and watch it grow.",
+              "pay yourself first, saving, automate finances, personal finance, money habits",
+              "A phone showing an automatic transfer to a vault, an arrow from paycheck to savings, clean fintech style, bold text space"),
+            V("Good debt versus bad debt",
+              "Not all debt is evil. There is a difference. Bad debt buys things that lose value and pays you nothing back. Credit cards for clothes, a financed car you cannot afford, the latest phone on installments. Good debt buys things that grow or earn. A reasonable mortgage, a student loan that lifts your income, a loan for a business that profits. The simple test? Ask one question. Does this debt put money in my pocket over time, or take it out? If it takes, avoid it. If it builds, consider it carefully.",
+              "credit card, house keys, graduation, business, money",
+              "Good Debt vs Bad Debt #shorts",
+              "One builds wealth, one drains it. Here is the one question test.",
+              "good debt, bad debt, personal finance, credit, money tips",
+              "A balance scale with a house on one side and a credit card on the other, green vs red, bold title space"),
+            V("Index funds explained simply",
+              "Want to invest but terrified of picking the wrong stock? There is a tool built for exactly that. An index fund. Instead of betting on one company, you buy a tiny slice of hundreds at once. When you buy a total market index fund, you own a piece of the entire economy. If one company fails, hundreds of others carry you. It is low cost, hands off, and historically the market has trended up over decades. You are not trying to beat the market. You are quietly becoming the market.",
+              "stock market, charts, city skyline, investing, graph up",
+              "Index Funds In 45 Seconds #shorts",
+              "The boring investment that quietly builds fortunes. Own the whole market, not one bet.",
+              "index funds, investing for beginners, stock market, passive investing, finance",
+              "A single coin splitting into hundreds of tiny company tiles, an upward market line, clean and bold, title space"),
+            V("The 1 percent savings trick",
+              "If saving feels impossible, do not try to save twenty percent overnight. You will quit. Instead, save one percent more. That is it. On a normal income, one percent is barely noticeable, a few dollars you will not miss. Next month, bump it another one percent. Then again. Each step is painless, but they stack. In a year and a half you have gone from saving nothing to saving fifteen percent, and you barely felt it. Big change does not come from big leaps. It comes from small steps you actually keep.",
+              "staircase, coins stacking, growth, calendar, savings",
+              "Save More Without Feeling It #shorts",
+              "The 1 percent trick beats willpower every time. Tiny steps, huge results.",
+              "saving money, money habits, personal finance, budgeting, financial goals",
+              "A staircase made of coins climbing upward, a small one percent step highlighted, motivational, bold text space"),
+            V("How the wealthy avoid lifestyle inflation",
+              "Here is a habit that separates the wealthy from the broke. When most people make more, they spend more. When the wealthy make more, they buy assets. Things that put money back in their pocket. Stocks, index funds, real estate, businesses. They let those assets pay for their lifestyle, instead of trading their paycheck for it. The goal is not to look rich. It is to be free. Every dollar you invest is a tiny employee that works while you sleep. Hire as many as you can.",
+              "real estate, money, city, investing, luxury",
+              "How The Rich Really Stay Rich #shorts",
+              "They buy assets, not stuff. Let your money hire employees that never sleep.",
+              "wealth building, assets, investing, financial freedom, money mindset",
+              "A figure buying small glowing assets that generate coins vs someone buying gadgets, contrast, gold tones, title space"),
+        ],
+    },
+    {
+        "channel_id": "stoicforge", "channel_name": "The Stoic Forge",
+        "niche": "stoicism & self-discipline", "youtube_account": "stoicforge",
+        "default_privacy": "private", "default_category": "22", "made_for_kids": "no",
+        "default_bgm": "random", "voice": "en-GB-RyanNeural-Male",
+        "videos": [
+            V("The dichotomy of control",
+              "Two and a half thousand years ago, the Stoics found the secret to a calm mind, and it fits in one sentence. Some things are up to us, and some are not. Your effort, your choices, your response, yours. Other people's opinions, the weather, the outcome, the past, not yours. Almost all suffering comes from trying to control what we cannot. So draw the line. Pour your energy into your side of it, and let the rest go. Peace is not getting everything you want. It is wanting what is.",
+              "ancient statue, calm ocean, mountain, marble, sky",
+              "The Stoic Secret To A Calm Mind #shorts",
+              "Control what is yours, release what is not. The dichotomy of control in 45 seconds.",
+              "stoicism, dichotomy of control, philosophy, mindset, marcus aurelius",
+              "A marble Stoic bust split by a glowing line, a calm side vs a chaotic side, dramatic lighting, bold title space"),
+            V("Amor fati, love your fate",
+              "When life breaks your plans, the Stoics had a radical response. Amor fati. Love your fate. Not just accept what happens, but embrace it as if you chose it. The setback, the rejection, the detour. Instead of asking why is this happening to me, you ask what is this teaching me. Every obstacle becomes fuel. Nietzsche said it best. He did not merely bear what was necessary, he loved it. You cannot always choose what happens. You can always choose to use it.",
+              "storm clouds, sunrise, mountain climber, fire, ancient ruins",
+              "Amor Fati: Love Your Fate #shorts",
+              "Stop resisting what happened. Use it. The most powerful Stoic mindset.",
+              "amor fati, stoicism, resilience, mindset, philosophy",
+              "A figure standing calmly in a storm that bends around them, the words amor fati, epic light, title space"),
+            V("Memento mori",
+              "Roman generals returning in triumph kept a servant beside them whispering three words. Remember you will die. Memento mori. It sounds dark, but it is the most life giving idea the Stoics gave us. You do not have unlimited time. You have today. When you truly feel that, the petty worries shrink and the important things get loud. You stop postponing your life. You call the person, take the risk, say the truth. Death is not there to scare you. It is there to wake you up.",
+              "hourglass, sunset, candle, ancient ruins, clock",
+              "Memento Mori: Remember You Will Die #shorts",
+              "The dark idea that makes life urgent and clear. Stop postponing.",
+              "memento mori, stoicism, mortality, philosophy, motivation",
+              "An hourglass with light passing through, a subtle skull motif, the words memento mori, moody gold and black, title space"),
+            V("The obstacle is the way",
+              "Marcus Aurelius wrote a line that turns problems into doors. The impediment to action advances action. What stands in the way becomes the way. Most people see an obstacle and stop. The Stoic sees the same obstacle and asks, what virtue does this call for? Patience. Courage. Creativity. The traffic teaches patience. The rival teaches focus. The failure teaches humility. The very thing blocking your path is the path. You do not go around the wall. You let it forge you.",
+              "stone wall, mountain path, door, climber, ancient gate",
+              "The Obstacle Is The Way #shorts",
+              "What blocks you can build you. Marcus Aurelius in 40 seconds.",
+              "the obstacle is the way, stoicism, marcus aurelius, resilience, mindset",
+              "A figure walking through a glowing doorway carved into a massive stone wall, epic, bold title space"),
+            V("Practice voluntary discomfort",
+              "The Stoics did something strange on purpose. They sought discomfort. Cold water, plain food, hard ground, even when they could afford luxury. Why? To rehearse hardship before it arrived. When you voluntarily face small discomforts, two things happen. You prove you can survive them, killing the fear. And you sharpen your gratitude for what you have. Take the cold shower. Skip the snack. Walk in the rain. Comfort is pleasant, but a life that cannot handle discomfort is fragile. Train now, so nothing breaks you later.",
+              "cold water, winter, running, mountain, discipline",
+              "Why Stoics Chose Discomfort #shorts",
+              "Train hardship on purpose, so it cannot surprise you. Start with a cold shower.",
+              "voluntary discomfort, stoicism, discipline, resilience, self improvement",
+              "A person calmly under cold water in snow, steam rising, strong and serene, bold title space, blue tones"),
+            V("Do not explain your philosophy, embody it",
+              "Epictetus gave his students a warning that still stings. Do not explain your philosophy. Embody it. Do not tell people you are disciplined. Be early, be prepared, do the work. Do not announce that you are calm. Stay quiet when others panic. The loudest people about their values are often the weakest at living them. At a dinner, do not talk about how one should eat. Just eat as one should. Let your actions be the argument. The world does not need your speech. It will read your life.",
+              "quiet person, sunrise discipline, workout, writing, calm",
+              "Do Not Talk About It. Be It. #shorts",
+              "Epictetus on letting your actions speak. Embody, do not explain.",
+              "epictetus, stoicism, discipline, character, self improvement",
+              "A silhouette working quietly at dawn while others sleep, understated power, bold title space, warm light"),
+            V("The view from above",
+              "When a problem feels enormous, the Stoics used a mental trick. The view from above. Picture yourself rising up, above your room, your city, the continent, until you are looking down at the whole spinning earth. From there, find your problem. It is smaller now. Marcus Aurelius did this constantly, reminding himself how brief and tiny our dramas are against the vastness of time and space. It is not to make you feel meaningless. It is to free you. Most of what torments us simply is not as big as it feels.",
+              "earth from space, stars, mountain view, clouds, cosmos",
+              "The Stoic View From Above #shorts",
+              "Zoom out, and your problems shrink. A 2000 year old mental reset.",
+              "view from above, stoicism, perspective, marcus aurelius, calm",
+              "Earth seen from space with a tiny glowing figure looking down, cosmic scale, awe, bold title space"),
+            V("Anger is a punishment you give yourself",
+              "Marcus Aurelius ruled an empire, yet he wrote mostly about controlling himself. On anger, he was blunt. How much more harmful are the consequences of anger than the things that cause it. Think about it. Someone cuts you off, says something rude, and you carry the fire for hours. They have moved on. You are still burning. Anger is a punishment you give yourself for someone else's mistake. The Stoic answer is not to suppress it. It is to see clearly that they acted from their own ignorance, and refuse to hand them your peace.",
+              "fire, calm water, traffic, ancient statue, storm",
+              "Anger Is A Punishment You Give Yourself #shorts",
+              "They moved on. You are still burning. The Stoic cure for anger.",
+              "anger, stoicism, marcus aurelius, emotional control, calm",
+              "A serene face half in flame half in calm water, the contrast of fury and peace, bold title space"),
+            V("Premeditatio malorum",
+              "Here is a Stoic exercise that sounds gloomy but creates deep calm. Premeditatio malorum. The premeditation of evils. Each morning, briefly imagine what could go wrong. The plan failing, the loss, the setback. Not to dread it, but to prepare. Two gifts come from this. When trouble arrives, you have already met it in your mind, so it cannot ambush you. And when it does not arrive, you feel grateful for the ordinary day you almost took for granted. Expect the storm, and you will dance in the rain.",
+              "storm clouds, sunrise, calm person, candle, rain window",
+              "The Stoic Morning Exercise #shorts",
+              "Imagine what could go wrong, then nothing can ambush you. Premeditatio malorum.",
+              "negative visualization, stoicism, premeditatio malorum, resilience, calm",
+              "A calm figure watching distant storm clouds from a window at dawn, prepared and peaceful, title space"),
+            V("You have power over your mind",
+              "Marcus Aurelius wrote eight words that can change your entire day. You have power over your mind, not outside events. Realize this, and you will find strength. You cannot control the rude email, the delay, the criticism. But the meaning you give it? That is yours. Between what happens and how you react, there is a space. In that space is your freedom. Most people react instantly and call it personality. The Stoic pauses in that space, chooses a response, and stays free. Master that pause, and you master your life.",
+              "calm person, meditation, sunrise, mountain, still water",
+              "You Have Power Over Your Mind #shorts",
+              "Between event and reaction is a space. In it lives your freedom.",
+              "marcus aurelius, stoicism, mindset, self control, meditations",
+              "A calm figure meditating as chaos blurs around them, a glowing mind, bold title space, gold and black"),
+        ],
+    },
+    {
+        "channel_id": "mindunlocked", "channel_name": "Mind Unlocked",
+        "niche": "psychology & human behavior", "youtube_account": "mindunlocked",
+        "default_privacy": "private", "default_category": "27", "made_for_kids": "no",
+        "default_bgm": "random", "voice": "en-US-AriaNeural-Female",
+        "videos": [
+            V("The spotlight effect",
+              "Ever replay an embarrassing moment, convinced everyone noticed? Here is the good news from psychology. They did not. It is called the spotlight effect. We feel like a spotlight is always on us, so we overestimate how much others notice our flaws, our outfit, that one awkward thing we said. The truth? Everyone else is too busy worrying about their own spotlight to study yours. In one study, students wearing an embarrassing shirt were sure everyone noticed. Barely anyone did. So take the risk. Speak up. Nobody is watching as closely as you fear.",
+              "crowd, spotlight, city street, people walking, stage",
+              "Nobody Is Watching You, Really #shorts",
+              "The spotlight effect: why your embarrassing moment was invisible to everyone else.",
+              "psychology, spotlight effect, social anxiety, confidence, mind",
+              "A single person under a spotlight in a crowd that is not looking, bold contrast, title space, purple tones"),
+            V("Why unfinished tasks haunt you",
+              "Why does that unfinished task keep nagging at you, but the moment you finish it, your mind goes quiet? It is the Zeigarnik effect. Your brain hates open loops. Unfinished tasks stay active in memory, tapping you on the shoulder until they are done. That is why a to do list calms you. Writing it down tells your brain the loop is captured, so it can finally let go. And it is why starting is so powerful. Once you begin, the task pulls you toward completion. Start small, and let your brain drag you to the finish.",
+              "to do list, notebook, open door, puzzle, clock",
+              "Why Unfinished Tasks Haunt You #shorts",
+              "The Zeigarnik effect explains the nagging, and how to silence it.",
+              "psychology, zeigarnik effect, productivity, procrastination, brain",
+              "A glowing unfinished checklist with one open loop pulsing, a brain motif, bold title space"),
+            V("The mere exposure effect",
+              "Why do songs you hated suddenly become your favorites? Blame the mere exposure effect. Your brain mistakes familiarity for preference. The more you are exposed to something, the more you tend to like it, simply because it feels safe and known. It is why brands repeat their logo, why repeated faces seem more attractive, why that annoying jingle wins. You can use this. Want to build a new habit or skill? Just keep showing up. Familiarity breeds comfort, and comfort breeds liking. Sometimes you do not need to love it at first. You just need to see it again.",
+              "radio, billboard, repetition, city lights, faces crowd",
+              "Why You Start Loving What You Hated #shorts",
+              "The mere exposure effect: familiarity quietly becomes preference.",
+              "psychology, mere exposure effect, habits, marketing, brain",
+              "A repeated icon fading from gray to glowing gold, a heart forming, bold title space, modern"),
+            V("Loss aversion",
+              "Imagine I give you twenty dollars. Nice. Now imagine you lose twenty dollars. That sting? It is about twice as strong as the joy of gaining it. That is loss aversion. Psychologically, losing hurts roughly twice as much as winning feels good. It is why we hold losing investments too long, stay in bad situations, and fear failure more than we crave success. Once you see it, you can outsmart it. Ask yourself, am I making this choice to win something, or just to avoid the pain of loss? The best decisions chase growth, not just safety.",
+              "coins falling, scale, stock chart down, hands money, dice",
+              "Why Losing Hurts Twice As Much #shorts",
+              "Loss aversion shapes your worst decisions. Spot it, and choose better.",
+              "psychology, loss aversion, decision making, behavioral economics, money",
+              "An unbalanced scale, a small gain vs a heavy loss weight, red and gold, bold title space"),
+            V("The Benjamin Franklin effect",
+              "Want someone to like you? Do not do them a favor. Ask them for one. It sounds backwards, but it is called the Benjamin Franklin effect. Franklin won over a rival by asking to borrow a rare book. The man helped, and then liked Franklin more. Why? Our minds hate contradiction. If I did something nice for you, my brain decides I must like you. A small, sincere request, can you give me your advice, can I borrow this, quietly makes people warmer toward you. Connection is not built only by giving. Sometimes it is built by letting people help.",
+              "handshake, books, old letter, two people talking, library",
+              "The Trick To Make Anyone Like You #shorts",
+              "The Ben Franklin effect: asking for a small favor builds liking.",
+              "psychology, ben franklin effect, persuasion, relationships, influence",
+              "Two hands exchanging an old book, a warm glow between them, bold title space, vintage tones"),
+            V("The Dunning-Kruger effect",
+              "Why are the least skilled people often the most confident? It is the Dunning Kruger effect. When you know very little about something, you do not know enough to see your own mistakes, so you feel like an expert. Then, as you actually learn, you realize how much you do not know, and your confidence drops. The real experts often sound the most humble. So here is the takeaway. If you feel totally certain about something you just learned, pause. And if you are full of doubt as you go deeper, that is not weakness. That is a sign you are actually getting good.",
+              "mountain climbing, graph curve, confident person, books, brain",
+              "Why Beginners Feel Like Experts #shorts",
+              "The Dunning Kruger effect: confidence and competence are not the same.",
+              "psychology, dunning kruger, learning, confidence, cognitive bias",
+              "A confidence curve over a mountain, a tiny figure at the false peak, bold title space, blue and orange"),
+            V("The halo effect",
+              "We like to think we judge people fairly. We do not. Meet the halo effect. When someone has one good trait, like attractiveness, our brain assumes they have others, intelligence, kindness, competence. Studies show attractive people are rated as more trustworthy and smarter, with zero extra evidence. It is why first impressions and good design matter so much. One strong positive trait casts a glow over everything else. Use it ethically. Show up polished and warm. But also catch yourself. The most charming person in the room is not automatically the most capable.",
+              "business person, first impression, suit, smile, office",
+              "The Bias That Fools Everyone #shorts",
+              "The halo effect: one good trait quietly colors how we judge the rest.",
+              "psychology, halo effect, first impressions, cognitive bias, perception",
+              "A face half glowing with a halo of assumed traits, words smart kind able floating, bold title space"),
+            V("Parkinson's law",
+              "Give yourself a week to do a task, and it takes a week. Give yourself a day, and somehow you finish in a day. That is Parkinson's law. Work expands to fill the time available for its completion. The deadline did not change the work. It changed your focus. When time is short, you cut the fluff, stop overthinking, and just do it. So shrink your deadlines on purpose. Tell yourself this will take one hour, not three. Set a timer. You will be amazed how much of your busy work was just space waiting to be filled.",
+              "clock, deadline, calendar, timer, working laptop",
+              "Why Tight Deadlines Make You Faster #shorts",
+              "Parkinson's law: work expands to fit your time. So shrink the time.",
+              "psychology, parkinsons law, productivity, time management, focus",
+              "A clock squeezing a pile of tasks into a small slot, motion lines, bold title space, energetic colors"),
+            V("The reciprocity principle",
+              "Ever felt obligated to buy after a free sample? That is not weakness. That is reciprocity, one of the strongest forces in human behavior. When someone gives us something, we feel a deep pull to give back. It is wired into us from thousands of years of cooperation. That free trial, the unexpected gift, the favor, they all create a quiet debt. Ethical people use this by genuinely giving first, value, help, kindness, with no strings. And you can protect yourself too. Notice when a small gift is really a sales tactic, and decide on your own terms.",
+              "gift, handshake, free sample, helping hands, market",
+              "The Hidden Power Of Giving First #shorts",
+              "Reciprocity: a gift creates a quiet debt. Use it well, and spot it when used on you.",
+              "psychology, reciprocity, persuasion, influence, human behavior",
+              "Two hands exchanging a glowing gift, an invisible string connecting them, bold title space, warm tones"),
+            V("Cognitive dissonance",
+              "Why do smart people defend bad decisions? It is cognitive dissonance. Our minds crave consistency, so when our actions clash with our beliefs, we feel discomfort, and we will twist our thinking to make it stop. Bought something expensive that disappointed you? You will suddenly list all its hidden virtues. Stayed too long in the wrong job? You will invent reasons it is fine. The danger is we change our beliefs to match our mistakes, instead of fixing the mistakes. The cure is honesty. When you feel that itch to justify, pause and ask, am I seeking truth, or just comfort?",
+              "brain, mirror, puzzle pieces, thinking person, two paths",
+              "Why Smart People Defend Bad Choices #shorts",
+              "Cognitive dissonance: we bend our beliefs to protect our decisions.",
+              "psychology, cognitive dissonance, decision making, self awareness, mind",
+              "A head with two clashing puzzle pieces forcing together, a spark at the seam, bold title space"),
+        ],
+    },
+    {
+        "channel_id": "sleeplab", "channel_name": "The Sleep Lab",
+        "niche": "sleep, health & wellness", "youtube_account": "sleeplab",
+        "default_privacy": "private", "default_category": "27", "made_for_kids": "no",
+        "default_bgm": "random", "voice": "en-US-JennyNeural-Female",
+        "videos": [
+            V("The 10-3-2-1-0 sleep rule",
+              "If you struggle to fall asleep, try the ten three two one zero rule. Ten hours before bed, no more caffeine. Three hours before, no more food or alcohol, so your body can rest, not digest. Two hours before, stop working, let your mind wind down. One hour before, no screens, swap the phone for a book or dim light. And zero, the number of times you hit snooze in the morning. Each number protects a different part of your sleep. Follow them for a week, and notice how much deeper you rest.",
+              "bedroom night, clock, moon, cozy bed, calm",
+              "The 10-3-2-1-0 Sleep Rule #shorts",
+              "Five numbers for deeper sleep, counted backward from bedtime. Save this.",
+              "sleep, sleep tips, insomnia, sleep hygiene, wellness",
+              "A calm dark bedroom with glowing numbers 10 3 2 1 0 counting down to a moon, soft blue, bold title space"),
+            V("Why morning sunlight fixes sleep",
+              "The best sleep hack happens the moment you wake up, not at night. Get sunlight in your eyes within an hour of waking. Here is why. Morning light tells your brain's internal clock that the day has started, which sets a timer to release melatonin, your sleep hormone, about sixteen hours later, right at bedtime. No light in the morning, and that timer drifts. Just ten minutes outside, even on a cloudy day, is far stronger than any indoor bulb. Want to sleep better tonight? Step outside tomorrow morning.",
+              "sunrise, morning window, person outside, nature, light",
+              "The Sleep Fix That Happens At Sunrise #shorts",
+              "Morning sunlight sets the timer for tonight's sleep. Ten minutes is enough.",
+              "sleep, morning sunlight, circadian rhythm, melatonin, wellness",
+              "A person standing in golden morning light by a window, a warm glow, peaceful, bold title space"),
+            V("Caffeine's half-life",
+              "That afternoon coffee might be wrecking your sleep without you knowing. Caffeine has a half life of around six hours. That means if you drink a coffee at three in the afternoon, about half of it is still in your system at nine. A quarter at three in the morning. You might fall asleep fine, but caffeine quietly steals your deep sleep, so you wake up tired and reach for, you guessed it, more coffee. The fix is simple. Set a caffeine curfew, ideally by early afternoon. Your morning self will thank you.",
+              "coffee cup, clock, afternoon, cafe, bed",
+              "Your Afternoon Coffee Is Stealing Your Sleep #shorts",
+              "Caffeine's six hour half life means a 3pm coffee lingers past midnight. Set a curfew.",
+              "caffeine, sleep, sleep tips, coffee, wellness",
+              "A coffee cup with a clock face inside it, half shaded, evening tones, bold title space"),
+            V("The ideal sleep temperature",
+              "Tossing and turning all night? Your room might be too warm. To fall asleep, your body actually needs to cool down. Its core temperature drops to trigger deep sleep, and a hot room blocks that signal. The sweet spot for most people is around eighteen degrees Celsius, that is about sixty five Fahrenheit. Cooler than you would think. That is also why a warm shower before bed helps. As you step out, your body rapidly cools, mimicking the natural drop. Lower the thermostat tonight, and let your body do what it is built to do.",
+              "bedroom, thermostat, cozy bed, night, fan",
+              "The Perfect Sleep Temperature #shorts",
+              "Your body cools to sleep. Around 65F is the sweet spot. A warm shower helps too.",
+              "sleep, bedroom temperature, sleep tips, deep sleep, wellness",
+              "A cool blue bedroom with a thermostat showing 65, a snowflake motif, calm, bold title space"),
+            V("Why you wake at 3am",
+              "Do you keep waking up around three in the morning? Usually, it is not a problem, it is biology. In the second half of the night, your sleep gets lighter and more dream heavy, so it is natural to briefly surface. The issue is what happens next. You check the clock, your mind starts racing, stress hormones rise, and now you are wide awake. The fix? Do not fight it and do not check the time. Keep the room dark, breathe slowly, and let yourself drift. Waking briefly is normal. Panicking about it is what keeps you up.",
+              "clock night, dark bedroom, moon, person sleeping, stars",
+              "Why You Wake Up At 3AM #shorts",
+              "It is usually normal biology, until you check the clock. Here is what to do instead.",
+              "sleep, waking up at night, insomnia, sleep tips, wellness",
+              "A dim bedroom clock glowing 3:00 with a calm sleeping figure, soft moonlight, bold title space"),
+            V("The 90-minute sleep cycle",
+              "Ever woken up after eight hours and still felt groggy, but other times five hours felt great? The secret is sleep cycles. Your sleep moves in roughly ninety minute cycles, light, then deep, then dream sleep. Wake up in the middle of a deep stage and you feel terrible. Wake at the end of a cycle and you feel refreshed. So count backward in ninety minute blocks from when you must wake. Aim for five or six full cycles. Sometimes waking a little earlier, at the end of a cycle, beats sleeping in through the middle of one.",
+              "clock, sleeping person, brain waves, moon, bed",
+              "Why 6 Hours Can Beat 8 #shorts",
+              "Wake at the end of a 90 minute cycle, not the middle. Count backward.",
+              "sleep cycle, sleep, rem sleep, sleep tips, wellness",
+              "A wave graph of sleep stages over a moon, 90 minute markers, calm blue, bold title space"),
+            V("The truth about blue light",
+              "You have heard blue light from screens ruins your sleep. The truth is more useful. It is not just the color, it is the brightness and what you are doing. Bright light at night does suppress melatonin and delay sleep. But the bigger problem is engagement. Scrolling, messaging, and videos keep your brain alert and aroused, far more than a dim screen alone. So yes, dim your devices and use night mode. But the real win is putting the phone down an hour before bed. A calm mind in dim light beats any blue light filter.",
+              "phone screen night, dark room, blue light, bed, person",
+              "The Blue Light Myth #shorts",
+              "It is not just the color, it is the brightness and the scrolling. Put the phone down.",
+              "blue light, sleep, screens, sleep hygiene, wellness",
+              "A face lit by a phone in the dark fading to a calm dim lamp, contrast, bold title space, blue tones"),
+            V("The perfect nap length",
+              "Naps can supercharge you, or leave you in a fog. The difference is length. A short nap of ten to twenty minutes keeps you in light sleep, so you wake refreshed and alert, perfect for an afternoon reset. But go past thirty minutes and you slip into deep sleep. Get woken from that, and you feel groggy and worse than before. That is called sleep inertia. So set an alarm for twenty minutes. Bonus tip, drink a coffee right before. The caffeine kicks in just as you wake, for a double boost.",
+              "nap, couch, afternoon light, clock, relax",
+              "The Perfect Nap Length #shorts",
+              "10 to 20 minutes energizes, 30 plus leaves you groggy. Try the coffee nap.",
+              "napping, sleep, energy, productivity, wellness",
+              "A person napping on a couch with a 20 minute timer, soft afternoon light, bold title space"),
+            V("Why a consistent sleep schedule wins",
+              "If you only fix one thing about your sleep, fix this. Your schedule. Going to bed and waking up at the same time every day, yes, even weekends, is more powerful than total hours slept. Your body runs on an internal clock, and it loves predictability. A steady rhythm means you fall asleep faster and wake more naturally, often without an alarm. Sleeping in on weekends feels great, but it is like flying across time zones every week. Pick a wake time you can keep daily, and let your body lock onto it.",
+              "alarm clock, sunrise routine, calendar, bed, morning",
+              "Consistency Beats Sleeping In #shorts",
+              "Same wake time daily, even weekends, beats chasing extra hours.",
+              "sleep schedule, circadian rhythm, sleep tips, routine, wellness",
+              "A row of identical alarm clocks at the same time across a week, clean, bold title space, calm blue"),
+            V("The cognitive shuffle",
+              "Cannot shut your brain off at night? Try a trick called the cognitive shuffle. When your mind races, it is stuck in problem solving mode, which keeps you awake. So give it harmless nonsense instead. Pick a random word, like table. Now picture things starting with each letter. T, a tree. A, an apple. B, a balloon. Just images, no story, no logic. This scrambles your thoughts the same way dreaming does, signaling your brain that it is safe to drift off. It sounds silly, but it gently steals your mind away from worry and into sleep.",
+              "night sky, dreaming, bed, stars, calm",
+              "The Trick To Shut Your Brain Off #shorts",
+              "The cognitive shuffle: random images scramble racing thoughts into sleep.",
+              "sleep, racing mind, insomnia, cognitive shuffle, wellness",
+              "Floating dreamlike random objects above a sleeping head, soft starry tones, bold title space"),
+        ],
+    },
+    {
+        "channel_id": "tomorrow", "channel_name": "Tomorrow Decoded",
+        "niche": "AI & future technology", "youtube_account": "tomorrow",
+        "default_privacy": "private", "default_category": "28", "made_for_kids": "no",
+        "default_bgm": "random", "voice": "en-US-ChristopherNeural-Male",
+        "videos": [
+            V("What is an AI agent",
+              "You keep hearing the term AI agent, but what actually is one? A normal AI, like a chatbot, answers when you ask. An AI agent acts. Give it a goal, and it can plan steps, use tools, browse, write code, send emails, and check its own work, looping until the job is done. Think of a chatbot as a smart consultant who gives advice, and an agent as an employee who actually does the task. That shift, from answering to doing, is why 2026 is being called the year of agents. The question is no longer what can AI tell you, but what can it do for you.",
+              "robot, automation, network, computer code, futuristic",
+              "What Is An AI Agent? #shorts",
+              "Chatbots answer. Agents act. The shift defining 2026, in 50 seconds.",
+              "ai agent, artificial intelligence, ai 2026, technology, automation",
+              "A glowing AI robot completing tasks on floating screens vs a static chat bubble, blue neon, bold title space"),
+            V("How LLMs actually work",
+              "How does an AI write like a human? The secret is surprisingly simple. It predicts the next word. A large language model read a huge slice of the internet and learned the patterns of language, which words tend to follow which. When you type a prompt, it just asks, given all this, what word most likely comes next? Then the next, and the next. It is not looking up answers in a database. It is generating them, one piece at a time, from patterns. That is why it can be brilliant and confidently wrong in the same breath. It is not recalling truth. It is predicting language.",
+              "code, neural network, data, typing, screen glow",
+              "How AI Actually Writes #shorts",
+              "LLMs do not look up answers, they predict the next word. That is the whole trick.",
+              "llm, chatgpt, how ai works, artificial intelligence, technology",
+              "A sentence forming word by word with glowing probability bars, a neural net behind, bold title space"),
+            V("What is AGI really",
+              "Everyone is talking about AGI, but what does it actually mean? AGI, artificial general intelligence, is a hypothetical AI that can learn and reason across any task as well as a human. Today's AI is narrow. It is superhuman at one thing, like writing or chess, but it cannot flexibly handle anything you throw at it the way a person can. AGI would. The same system could do science, run a business, or fix your sink, and learn new skills on its own. Some experts think it is years away, others decades. But how we build it may be the most important decision of this century.",
+              "brain, robot, futuristic city, network, lightbulb",
+              "What Is AGI, Really? #shorts",
+              "Narrow AI is superhuman at one thing. AGI would master anything. Here is the difference.",
+              "agi, artificial general intelligence, ai, future, technology",
+              "A glowing brain merging a human half and a circuit half, futuristic, bold title space, deep blue and gold"),
+            V("The energy cost of AI",
+              "Every time you ask an AI a question, something physical happens. Power gets burned. AI runs on massive data centers packed with thousands of specialized chips, and they are hungry. A single AI query can use several times more energy than a normal web search. Training one large model can consume as much electricity as hundreds of homes use in a year. As AI explodes, so does its appetite for power and water for cooling. That is why tech giants are now investing in nuclear and renewable energy. The intelligence feels weightless on your screen, but behind it is a very real bill for the planet.",
+              "data center, server room, power lines, energy, cooling",
+              "The Hidden Energy Cost Of AI #shorts",
+              "Every AI query burns real power. Behind the magic is a massive electricity bill.",
+              "ai energy, data centers, sustainability, technology, ai 2026",
+              "A glowing server room with power surging through it, electric lines, dramatic, bold title space"),
+            V("What are tokens in AI",
+              "When you use an AI, you will see the word tokens. Here is what it means. AI does not read words the way you do. It breaks text into chunks called tokens. A token can be a whole word, part of a word, or even just a punctuation mark. Roughly, one hundred tokens is about seventy five words. This matters for two reasons. One, you are usually billed per token, so longer chats cost more. Two, models have a token limit, a memory window. Go past it, and the AI starts forgetting the start of your conversation. Understand tokens, and you understand both the price and the memory of AI.",
+              "text, code, puzzle pieces, screen, data",
+              "What Are AI Tokens? #shorts",
+              "AI reads in tokens, not words. It is why chats cost money and AI forgets.",
+              "ai tokens, how ai works, chatgpt, llm, technology",
+              "A sentence breaking into glowing puzzle piece chunks labeled tokens, clean tech style, bold title space"),
+            V("Why GPUs power AI",
+              "Why is one chip company suddenly worth trillions? The answer is the GPU. GPUs, graphics processing units, were originally built to render video games. But it turns out the same skill, doing thousands of simple calculations at once, in parallel, is exactly what AI needs to learn. A regular processor does tasks one after another, fast but single file. A GPU does thousands at the same time. Training and running AI means doing billions of tiny math operations, so GPUs are perfect. The chips built to draw fantasy worlds now power artificial minds. That is why they are the most fought over hardware on Earth.",
+              "computer chip, circuit board, server, gaming, technology",
+              "Why GPUs Power All Of AI #shorts",
+              "The gaming chip that became the engine of artificial intelligence.",
+              "gpu, ai hardware, semiconductors, technology, how ai works",
+              "A glowing GPU chip with parallel light streams flowing through it, neon circuit, bold title space"),
+            V("What is synthetic data",
+              "AI is running out of something crucial. Real data. Models learn from human made text, images, and video, but they have nearly read the whole internet. So companies are turning to synthetic data, data created by AI to train other AI. Think of it as a flight simulator. A pilot can practice a thousand emergencies that would be too rare or dangerous in real life. Synthetic data lets AI practice on endless made up examples. The risk? If the fake data is flawed, the AI can drift from reality, learning from its own echoes. Used well, it is a breakthrough. Used carelessly, it is a hall of mirrors.",
+              "data, code, mirror, network, futuristic",
+              "What Is Synthetic Data? #shorts",
+              "AI is running out of real data, so it is training on data it made itself.",
+              "synthetic data, ai training, machine learning, technology, ai 2026",
+              "A glowing data stream reflecting infinitely in mirrors, AI generating AI, bold title space"),
+            V("What is prompt engineering",
+              "Same AI, two people, wildly different results. The difference is prompt engineering. It is the skill of asking AI clearly enough to get exactly what you want. The trick is not magic words. It is context. Vague in, vague out. Instead of write me a post, try, write a friendly three sentence post for small business owners about saving time, with a question at the end. You gave it a role, an audience, a length, and a goal. The best prompters treat AI like a brilliant but literal new hire. Tell it who it is, what you want, and how to deliver. Clarity is the whole skill.",
+              "typing, screen, code, chat, lightbulb",
+              "The Skill Of Talking To AI #shorts",
+              "Prompt engineering is not magic words, it is giving context. Vague in, vague out.",
+              "prompt engineering, ai skills, chatgpt, productivity, technology",
+              "A speech bubble transforming into a precise blueprint feeding an AI, bold title space, neon"),
+            V("Why the Turing test is obsolete",
+              "For seventy years, the Turing test was the ultimate goal. If a machine could chat well enough to fool a human into thinking it was a person, it counted as intelligent. Well, modern AI passes it routinely. And yet, no one is declaring the puzzle of intelligence solved. Why? Because sounding human turned out to be easier than we thought, and it is not the same as understanding. An AI can hold a flawless conversation while having no real grasp of what it is saying. So researchers have moved on to harder questions. Can it reason, plan, and truly solve new problems? Passing as human was just the beginning.",
+              "robot face, conversation, computer, human silhouette, future",
+              "AI Already Passed The Turing Test #shorts",
+              "Machines now fool us easily, and that is exactly why the test is obsolete.",
+              "turing test, ai, artificial intelligence, technology, future",
+              "A human and robot face merging behind a chat window, a question mark, bold title space, blue tones"),
+            V("What is multimodal AI",
+              "Early AI could only handle one thing, usually text. Today's AI is multimodal, and that changes everything. Multimodal means a single model can understand and create across many formats at once, text, images, audio, and video. You can show it a photo and ask what is wrong, speak to it and hear it reply, or describe a scene and watch it generate a video. Why does this matter? Because humans are multimodal. We see, hear, and speak together. As AI gains the same senses, it stops being a text box and starts becoming something far closer to a true assistant that perceives the world like we do.",
+              "eye, sound waves, image, video, futuristic interface",
+              "What Is Multimodal AI? #shorts",
+              "One model that sees, hears, speaks, and watches. AI gains human senses.",
+              "multimodal ai, gpt, artificial intelligence, technology, ai 2026",
+              "A central AI core connected to icons of image, sound, text, and video, glowing, bold title space"),
+        ],
+    },
+]
+
+
+def _style_header(ws, ncols):
+    for c in range(1, ncols + 1):
+        cell = ws.cell(row=1, column=c)
+        cell.fill, cell.font = HFILL, HFONT
+        cell.alignment = Alignment(horizontal="center", vertical="center")
+        cell.border = BORDER
+    ws.freeze_panes = "A2"
+
+
+def _content_sheet(wb, name, videos, channel):
+    ws = wb.create_sheet(name)
+    ws.append(sheets.CONTENT_COLUMNS)
+    _style_header(ws, len(sheets.CONTENT_COLUMNS))
+    for v in videos:
+        row = {c: "" for c in sheets.CONTENT_COLUMNS}
+        row.update(status="pending", voice=channel["voice"], **v)
+        ws.append([row[c] for c in sheets.CONTENT_COLUMNS])
+    widths = {"A": 11, "B": 26, "C": 62, "D": 34, "E": 40, "F": 46, "G": 30,
+              "H": 46, "I": 12, "J": 22, "K": 16, "L": 10, "M": 30, "N": 26, "O": 26, "P": 24}
+    for col, w in widths.items():
+        ws.column_dimensions[col].width = w
+    for r in ws.iter_rows(min_row=2, max_row=ws.max_row):
+        for cell in r:
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+    dv = DataValidation(type="list", formula1='"pending,generated,uploaded,scheduled,skip,error"', allow_blank=True)
+    dv.add("A2:A500")
+    ws.add_data_validation(dv)
+    dvp = DataValidation(type="list", formula1='"public,unlisted,private"', allow_blank=True)
+    dvp.add("L2:L500")
+    ws.add_data_validation(dvp)
+
+
+def build():
+    wb = Workbook()
+    ch = wb.active
+    ch.title = sheets.CHANNELS_SHEET
+    ch.append(sheets.CHANNEL_COLUMNS)
+    _style_header(ch, len(sheets.CHANNEL_COLUMNS))
+    for c in CHANNELS:
+        ch.append([c["channel_id"], c["channel_name"], c["niche"], c["youtube_account"],
+                   c["default_privacy"], c["default_category"], c["made_for_kids"], c["default_bgm"]])
+    for col, w in {"A": 14, "B": 20, "C": 26, "D": 16, "E": 16, "F": 16, "G": 14, "H": 14}.items():
+        ch.column_dimensions[col].width = w
+
+    for c in CHANNELS:
+        _content_sheet(wb, f"{c['channel_id']} (short)", c["videos"], c)
+        # empty long-form sheet, ready to fill
+        lng = wb.create_sheet(f"{c['channel_id']} (long)")
+        lng.append(sheets.CONTENT_COLUMNS)
+        _style_header(lng, len(sheets.CONTENT_COLUMNS))
+
+    wb.save(config.CHANNELS_XLSX)
+    total = sum(len(c["videos"]) for c in CHANNELS)
+    print(f"Wrote {config.CHANNELS_XLSX}: {len(CHANNELS)} channels, {total} videos.")
+
+
+if __name__ == "__main__":
+    build()
